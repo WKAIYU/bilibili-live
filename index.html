@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B站直播间集合</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4efe9 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: linear-gradient(90deg, #00a1d6, #0084b4);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+        }
+        
+        .description {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .rooms-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+        
+        .room-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+            width: 100%;
+            max-width: 750px;
+            position: relative;
+        }
+        
+        .room-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+        }
+        
+        .streamer-name {
+            background: linear-gradient(90deg, #fb7299, #ff9db5);
+            color: white;
+            padding: 12px 20px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            text-align: center;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .delete-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s;
+        }
+        
+        .delete-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .live-frame {
+            width: 100%;
+            height: 400px;
+            border: none;
+            display: block;
+        }
+        
+        .add-room-section {
+            text-align: center;
+            margin-top: 40px;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        .add-btn {
+            background: linear-gradient(90deg, #00a1d6, #0084b4);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(0, 161, 214, 0.3);
+            font-weight: 600;
+        }
+        
+        .add-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 161, 214, 0.4);
+        }
+        
+        .add-btn:active {
+            transform: translateY(1px);
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal h2 {
+            margin-bottom: 20px;
+            color: #00a1d6;
+            text-align: center;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        .form-group input:focus {
+            border-color: #00a1d6;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(0, 161, 214, 0.2);
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-top: 15px;
+        }
+        
+        .checkbox-group input {
+            width: auto;
+            margin-right: 10px;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 25px;
+        }
+        
+        .modal-btn {
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        .cancel-btn {
+            background: #f0f0f0;
+            color: #666;
+            border: 1px solid #ddd;
+        }
+        
+        .cancel-btn:hover {
+            background: #e5e5e5;
+        }
+        
+        .submit-btn {
+            background: #00a1d6;
+            color: white;
+            border: none;
+        }
+        
+        .submit-btn:hover {
+            background: #0084b4;
+        }
+        
+        @media (max-width: 768px) {
+            .room-card {
+                max-width: 100%;
+            }
+            
+            .live-frame {
+                height: 300px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>B站直播间集合</h1>
+            <p class="description">轻松管理和观看多个B站直播间</p>
+        </header>
+        
+        <main>
+            <div class="rooms-container" id="roomsContainer">
+                <!-- 默认直播间 -->
+                <div class="room-card" data-id="default">
+                    <div class="streamer-name">
+                        <span>生喜浦</span>
+                        <button class="delete-btn" onclick="deleteRoom(this)">×</button>
+                    </div>
+                    <iframe class="live-frame" src="https://www.bilibili.com/blackboard/live/live-activity-player.html?cid=32193237&quality=0" frameborder="no" scrolling="no" allow="autoplay; encrypted-media" allowfullscreen="true"></iframe>
+                </div>
+            </div>
+            
+            <div class="add-room-section">
+                <button class="add-btn" id="addRoomBtn">点击添加直播间</button>
+            </div>
+        </main>
+        
+        <footer>
+            <p>© 2025 B站直播间集合 | 自定义直播间管理</p>
+        </footer>
+    </div>
+    
+    <!-- 添加直播间模态框 -->
+    <div class="modal" id="addRoomModal">
+        <div class="modal-content">
+            <h2>添加新直播间</h2>
+            <form id="addRoomForm">
+                <div class="form-group">
+                    <label for="streamerName">主播名字</label>
+                    <input type="text" id="streamerName" placeholder="请输入主播名字" required>
+                </div>
+                <div class="form-group">
+                    <label for="roomSrc">直播间地址 (src)</label>
+                    <input type="text" id="roomSrc" placeholder="请输入直播间地址" required>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="fixedRoom">
+                    <label for="fixedRoom">固定直播（下次打开页面时仍然显示）</label>
+                </div>
+                <div class="modal-buttons">
+                    <button type="button" class="modal-btn cancel-btn" id="cancelBtn">取消</button>
+                    <button type="submit" class="modal-btn submit-btn">添加</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 页面加载时从localStorage恢复固定直播间
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFixedRooms();
+            
+            const addRoomBtn = document.getElementById('addRoomBtn');
+            const addRoomModal = document.getElementById('addRoomModal');
+            const cancelBtn = document.getElementById('cancelBtn');
+            const addRoomForm = document.getElementById('addRoomForm');
+            const roomsContainer = document.getElementById('roomsContainer');
+            
+            // 打开模态框
+            addRoomBtn.addEventListener('click', function() {
+                addRoomModal.style.display = 'flex';
+            });
+            
+            // 关闭模态框
+            cancelBtn.addEventListener('click', function() {
+                addRoomModal.style.display = 'none';
+                addRoomForm.reset();
+            });
+            
+            // 点击模态框外部关闭
+            window.addEventListener('click', function(event) {
+                if (event.target === addRoomModal) {
+                    addRoomModal.style.display = 'none';
+                    addRoomForm.reset();
+                }
+            });
+            
+            // 添加直播间
+            addRoomForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const streamerName = document.getElementById('streamerName').value;
+                const roomSrc = document.getElementById('roomSrc').value;
+                const isFixed = document.getElementById('fixedRoom').checked;
+                
+                if (streamerName && roomSrc) {
+                    // 创建新的直播间卡片
+                    const roomId = 'room_' + Date.now();
+                    const newRoomCard = document.createElement('div');
+                    newRoomCard.className = 'room-card';
+                    newRoomCard.setAttribute('data-id', roomId);
+                    
+                    newRoomCard.innerHTML = `
+                        <div class="streamer-name">
+                            <span>${streamerName}</span>
+                            <button class="delete-btn" onclick="deleteRoom(this)">×</button>
+                        </div>
+                        <iframe class="live-frame" src="${roomSrc}" frameborder="no" scrolling="no" allow="autoplay; encrypted-media" allowfullscreen="true"></iframe>
+                    `;
+                    
+                    // 添加到容器中
+                    roomsContainer.appendChild(newRoomCard);
+                    
+                    // 如果勾选了固定直播，保存到localStorage
+                    if (isFixed) {
+                        saveRoomToStorage(roomId, streamerName, roomSrc);
+                    }
+                    
+                    // 关闭模态框并重置表单
+                    addRoomModal.style.display = 'none';
+                    addRoomForm.reset();
+                    
+                    // 显示成功提示
+                    alert(`成功添加 ${streamerName} 的直播间！`);
+                }
+            });
+        });
+        
+        // 删除直播间
+        function deleteRoom(button) {
+            const roomCard = button.closest('.room-card');
+            const roomId = roomCard.getAttribute('data-id');
+            const streamerName = roomCard.querySelector('.streamer-name span').textContent;
+            
+            if (confirm(`确定要删除 ${streamerName} 的直播间吗？`)) {
+                roomCard.remove();
+                
+                // 同时从localStorage中删除
+                removeRoomFromStorage(roomId);
+            }
+        }
+        
+        // 保存直播间到localStorage
+        function saveRoomToStorage(id, name, src) {
+            let fixedRooms = JSON.parse(localStorage.getItem('fixedRooms')) || [];
+            fixedRooms.push({ id, name, src });
+            localStorage.setItem('fixedRooms', JSON.stringify(fixedRooms));
+        }
+        
+        // 从localStorage删除直播间
+        function removeRoomFromStorage(id) {
+            let fixedRooms = JSON.parse(localStorage.getItem('fixedRooms')) || [];
+            fixedRooms = fixedRooms.filter(room => room.id !== id);
+            localStorage.setItem('fixedRooms', JSON.stringify(fixedRooms));
+        }
+        
+        // 从localStorage加载固定直播间
+        function loadFixedRooms() {
+            const fixedRooms = JSON.parse(localStorage.getItem('fixedRooms')) || [];
+            const roomsContainer = document.getElementById('roomsContainer');
+            
+            fixedRooms.forEach(room => {
+                // 检查是否已存在（避免重复加载）
+                if (!document.querySelector(`[data-id="${room.id}"]`)) {
+                    const roomCard = document.createElement('div');
+                    roomCard.className = 'room-card';
+                    roomCard.setAttribute('data-id', room.id);
+                    
+                    roomCard.innerHTML = `
+                        <div class="streamer-name">
+                            <span>${room.name}</span>
+                            <button class="delete-btn" onclick="deleteRoom(this)">×</button>
+                        </div>
+                        <iframe class="live-frame" src="${room.src}" frameborder="no" scrolling="no" allow="autoplay; encrypted-media" allowfullscreen="true"></iframe>
+                    `;
+                    
+                    roomsContainer.appendChild(roomCard);
+                }
+            });
+        }
+    </script>
+</body>
+</html>
